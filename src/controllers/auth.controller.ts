@@ -10,16 +10,17 @@ const generateToken = (userId: string): string => {
   });
 };
 
-const generateUserId = async (userType: "broker" | "builder"): Promise<string> => {
-  
+const generateUserId = async (
+  userType: "broker" | "builder"
+): Promise<string> => {
   const lastUser = await User.findOne({ userType })
     .sort({ userId: -1 })
     .select("userId");
-  
+
   if (!lastUser) {
     return `${userType}1`;
   }
-  
+
   const lastNumber = parseInt(lastUser.userId.replace(userType, "")) || 0;
   return `${userType}${lastNumber + 1}`;
 };
@@ -32,9 +33,9 @@ export const checkPhone = async (req: Request, res: Response) => {
     const existingUser = await User.findOne({ phone });
 
     if (existingUser) {
-      return res.status(409).json({ 
+      return res.status(409).json({
         message: "Phone number already registered",
-        exists: true 
+        exists: true,
       });
     }
 
@@ -54,7 +55,7 @@ export const checkPhone = async (req: Request, res: Response) => {
   }
 };
 
-//Set PIN and create user 
+//Set PIN and create user
 export const setPin = async (req: Request, res: Response) => {
   try {
     const { pin, tempToken } = req.body;
@@ -93,7 +94,7 @@ export const setPin = async (req: Request, res: Response) => {
   }
 };
 
-//  Complete profile 
+//  Complete profile
 export const completeProfile = async (req: AuthRequest, res: Response) => {
   console.log("🔥 ENTERED completeProfile FUNCTION");
   console.log("🔥 REQUEST BODY:", JSON.stringify(req.body, null, 2));
@@ -105,7 +106,7 @@ export const completeProfile = async (req: AuthRequest, res: Response) => {
       company_name,
       designation,
       userType,
-      workProfile
+      workProfile,
     } = req.body;
 
     const user = await User.findById(req.userId);
@@ -129,17 +130,16 @@ export const completeProfile = async (req: AuthRequest, res: Response) => {
           city: workProfile.city || user.workProfile?.city || [],
           area: workProfile.area || user.workProfile?.area,
           pincode: workProfile.pincode || user.workProfile?.pincode,
-          project: workProfile.project || user.workProfile?.project
+          project: workProfile.project || user.workProfile?.project,
         };
       }
 
       await user.save();
       return res.status(200).json({
         message: "Profile updated successfully",
-        user
+        user,
       });
     }
-
 
     const completingFirstTime =
       fullname || email || userType || company_name || designation || req.file;
@@ -147,7 +147,7 @@ export const completeProfile = async (req: AuthRequest, res: Response) => {
     if (completingFirstTime) {
       if (!fullname || !email || !userType) {
         return res.status(400).json({
-          message: "Full name, email, and user type are required"
+          message: "Full name, email, and user type are required",
         });
       }
 
@@ -170,7 +170,7 @@ export const completeProfile = async (req: AuthRequest, res: Response) => {
         city: workProfile.city || user.workProfile?.city || [],
         area: workProfile.area || user.workProfile?.area,
         pincode: workProfile.pincode || user.workProfile?.pincode,
-        project: workProfile.project || user.workProfile?.project
+        project: workProfile.project || user.workProfile?.project,
       };
     }
 
@@ -178,9 +178,8 @@ export const completeProfile = async (req: AuthRequest, res: Response) => {
 
     res.status(200).json({
       message: "Profile updated successfully",
-      user
+      user,
     });
-
   } catch (error) {
     console.error("Complete Profile Error:", error);
     return res.status(500).json({ message: "Server error", error });
@@ -191,35 +190,33 @@ export const completeProfile = async (req: AuthRequest, res: Response) => {
 export const checkUser = async (req: Request, res: Response) => {
   try {
     const { phone } = req.body;
-    
+
     if (!phone) {
       return res.status(400).json({ message: "Phone number is required" });
     }
-    
+
     const user = await User.findOne({ phone });
-    
+
     if (user) {
-      return res.status(200).json({ 
+      return res.status(200).json({
         exists: true,
         message: "User found",
         user: {
           id: user._id,
           phone: user.phone,
           isProfileComplete: user.isProfileComplete,
-        }
+        },
       });
     } else {
-      return res.status(200).json({ 
+      return res.status(200).json({
         exists: false,
-        message: "User not found" 
+        message: "User not found",
       });
     }
   } catch (error) {
     res.status(500).json({ message: "Server error", error });
   }
 };
-
-
 
 // Login
 export const login = async (req: Request, res: Response) => {
@@ -261,8 +258,6 @@ export const login = async (req: Request, res: Response) => {
   }
 };
 
-
-
 // Edit user profile
 export const editProfile = async (req: AuthRequest, res: Response) => {
   try {
@@ -275,32 +270,32 @@ export const editProfile = async (req: AuthRequest, res: Response) => {
     }
 
     if (!user.isProfileComplete) {
-      return res.status(400).json({ 
-        message: "Please complete your profile first" 
+      return res.status(400).json({
+        message: "Please complete your profile first",
       });
     }
 
     if (phone !== undefined && phone !== user.phone) {
       const existingUser = await User.findOne({ phone });
       if (existingUser) {
-        return res.status(409).json({ 
-          message: "Phone number already registered by another user" 
+        return res.status(409).json({
+          message: "Phone number already registered by another user",
         });
       }
-      
+
       if (!/^[0-9]{10}$/.test(phone)) {
-        return res.status(400).json({ 
-          message: "Please enter a valid 10-digit phone number" 
+        return res.status(400).json({
+          message: "Please enter a valid 10-digit phone number",
         });
       }
-      
+
       user.phone = phone;
     }
 
     if (email !== undefined && email !== "") {
       if (!/^\S+@\S+\.\S+$/.test(email)) {
-        return res.status(400).json({ 
-          message: "Please enter a valid email" 
+        return res.status(400).json({
+          message: "Please enter a valid email",
         });
       }
       user.email = email;
@@ -311,12 +306,13 @@ export const editProfile = async (req: AuthRequest, res: Response) => {
     if (fullname !== undefined) user.fullname = fullname;
     if (company_name !== undefined) user.company_name = company_name;
     if (profile_img) user.profile_img = profile_img;
-    
+
     if (user.userType === "builder" && designation !== undefined) {
       const validDesignations = ["owner", "sourcing_manager", "sales_team"];
       if (!validDesignations.includes(designation)) {
-        return res.status(400).json({ 
-          message: "Invalid designation. Must be owner, sourcing_manager, or sales_team" 
+        return res.status(400).json({
+          message:
+            "Invalid designation. Must be owner, sourcing_manager, or sales_team",
         });
       }
       user.designation = designation;
@@ -350,14 +346,14 @@ export const changePin = async (req: AuthRequest, res: Response) => {
     const { currentPin, newPin } = req.body;
 
     if (!currentPin || !newPin) {
-      return res.status(400).json({ 
-        message: "Current PIN and new PIN are required" 
+      return res.status(400).json({
+        message: "Current PIN and new PIN are required",
       });
     }
 
     if (newPin.length !== 4 || !/^\d{4}$/.test(newPin)) {
-      return res.status(400).json({ 
-        message: "PIN must be 4 digits" 
+      return res.status(400).json({
+        message: "PIN must be 4 digits",
       });
     }
 
