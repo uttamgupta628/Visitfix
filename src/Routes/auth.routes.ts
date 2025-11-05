@@ -6,6 +6,7 @@ import {
   login,
   changePin,
   editProfile,
+  checkUser
 } from "../controllers/auth.controller";
 import {
   validatePhone,      
@@ -25,6 +26,7 @@ router.post(
   upload.single("profile_img"),
   completeProfile
 );
+router.post("/check-user", checkUser);
 router.post("/login", validatePhone, login);
 router.put("/edit-profile", upload.single("profile_img"), authenticate, editProfile);
 router.put("/change-pin", authenticate, changePin);

@@ -187,7 +187,37 @@ export const completeProfile = async (req: AuthRequest, res: Response) => {
   }
 };
 
-
+// check user
+export const checkUser = async (req: Request, res: Response) => {
+  try {
+    const { phone } = req.body;
+    
+    if (!phone) {
+      return res.status(400).json({ message: "Phone number is required" });
+    }
+    
+    const user = await User.findOne({ phone });
+    
+    if (user) {
+      return res.status(200).json({ 
+        exists: true,
+        message: "User found",
+        user: {
+          id: user._id,
+          phone: user.phone,
+          isProfileComplete: user.isProfileComplete,
+        }
+      });
+    } else {
+      return res.status(200).json({ 
+        exists: false,
+        message: "User not found" 
+      });
+    }
+  } catch (error) {
+    res.status(500).json({ message: "Server error", error });
+  }
+};
 
 
 
