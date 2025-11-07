@@ -251,6 +251,7 @@ export const login = async (req: Request, res: Response) => {
         profile_img: user.profile_img,
         designation: user.designation,
         isProfileComplete: user.isProfileComplete,
+        workProfile: user.workProfile,
       },
     });
   } catch (error) {
@@ -333,6 +334,7 @@ export const editProfile = async (req: AuthRequest, res: Response) => {
         profile_img: user.profile_img,
         designation: user.designation,
         isProfileComplete: user.isProfileComplete,
+        workProfile: user.workProfile,
       },
     });
   } catch (error) {
